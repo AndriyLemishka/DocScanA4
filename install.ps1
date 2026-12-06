@@ -35,9 +35,16 @@ if (-not (Test-Path (Join-Path $extDir 'manifest.json'))) {
 
 Set-Clipboard -Value $extDir
 
+# Create Desktop shortcut Оновити_DocScanA4.cmd
+$desktop = [Environment]::GetFolderPath('Desktop')
+$cmdPath = Join-Path $desktop 'Оновити_DocScanA4.cmd'
+$cmdBody = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -Command `"irm https://raw.githubusercontent.com/AndriyLemishka/DocScanA4/main/install.ps1 | iex`"`r`npause`r`n"
+Set-Content -Path $cmdPath -Value $cmdBody -Encoding ASCII
+
 Write-Host ''
 Write-Host 'Готово! Шлях до розширення скопійовано в буфер обміну:' -ForegroundColor Green
 Write-Host "  $extDir" -ForegroundColor White
+Write-Host "Створено ярлик оновлення: $cmdPath" -ForegroundColor Green
 Write-Host ''
 Write-Host 'Подальші кроки в Google Chrome:' -ForegroundColor Cyan
 Write-Host '  1. Відкрий chrome://extensions та увімкни "Режим розробника"'

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DocScanA4 — Покрокова інструкція</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #eef2f7;
+    color: #0f172a;
+    font-size: 11.4px;
+    line-height: 1.42;
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  @media screen {
+    body { padding: 20px; }
+  }
+  @media print {
+    body { background: #fff; }
+  }
+  .hero {
+    background: linear-gradient(135deg, #0b1f33 0%, #153554 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 11px;
+  }
+  .hero h1 { margin: 0 0 3px; font-size: 18px; font-weight: 700; }
+  .hero p { margin: 0; font-size: 11px; color: #cbd5e1; }
+  .hero-badge {
+    background: #e86b1a;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #dbe4f0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #0b1f33;
+  }
+  .part-pill {
+    background: #0b1f33;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step:last-child { margin-bottom: 0; }
+  .num {
+    background: #e86b1a;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 24px;
+    height: 18px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .kbd {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-family: Consolas, monospace;
+    font-size: 10.2px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e86b1a;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 1px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .cmd-box {
+    background: #081523;
+    color: #e2e8f0;
+    font-family: Consolas, monospace;
+    font-size: 8.3px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border-left: 3px solid #e86b1a;
+    white-space: nowrap;
+    margin: 7px 0;
+  }
+  .auto-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 7px 0 8px;
+    font-size: 10.5px;
+    color: #1e3a8a;
+  }
+  .btn-green {
+    background: #15803d;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 10.5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tip-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 10.5px;
+    color: #78350f;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #64748b;
+    padding: 4px 4px 0;
+  }
+  .foot a { color: #0b1f33; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>DocScan A4 — Покрокова інструкція</h1>
+      <p>Автопошук країв А4, вирівнювання перспективи, фільтр шуму та фірмовий друк у TermoUnion CRM</p>
+    </div>
+    <a class="hero-badge" href="https://github.com/AndriyLemishka/DocScanA4" target="_blank">📦 GitHub v1.0.0 ↗</a>
+  </header>
+
+  <section class="card">
+    <div class="card-title"><span class="part-pill">Частина 1</span> Підготовка Google Chrome (1 раз)</div>
+    <div class="step"><span class="num">1.1</span><div>Відкрий Google Chrome, скопіюй і встав в адресний рядок <span class="kbd">chrome://extensions</span> та натисни <span class="kbd">Enter</span>.</div></div>
+    <div class="step"><span class="num">1.2</span><div>У правому верхньому куті увімкни перемикач <strong>«Режим розробника»</strong> (<em>Developer mode</em>).</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><span class="part-pill">Частина 2</span> Завантаження з GitHub і підключення (1 раз за 30 секунд)</div>
+    <div class="step"><span class="num">2.1</span><div>Натисни <span class="kbd">Win</span> + <span class="kbd">R</span>, введи <span class="kbd">cmd</span> і натисни <span class="kbd">Enter</span> — відкриється командний рядок.</div></div>
+    <div class="step"><span class="num">2.2</span><div>Скопіюй і встав у вікно cmd (правий клік миші або <span class="kbd">Ctrl</span> + <span class="kbd">V</span>) цю команду та натисни <span class="kbd">Enter</span>:</div></div>
+
+    <div class="cmd-box">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/AndriyLemishka/DocScanA4/main/install.ps1 | iex"</div>
+
+    <div class="auto-box">
+      <div><strong>Автоматично:</strong> завантажить файли в <span class="kbd">%LOCALAPPDATA%\DocScanA4\extension</span>, саме скопіює цей шлях у буфер обміну та створить ярлик <span class="kbd">Оновити_DocScanA4.cmd</span>. Python або Git не потрібні.</div>
+      <a class="btn-green" href="https://raw.githubusercontent.com/AndriyLemishka/DocScanA4/main/install.ps1" target="_blank">⬇️ Скрипт .ps1</a>
+    </div>
+
+    <div class="step"><span class="num">2.3</span><div>Повернися в Chrome на вкладку <span class="kbd">chrome://extensions</span> і натисни ліворуч угорі <strong>«Завантажити розпаковане»</strong> (<em>Load unpacked</em>).</div></div>
+    <div class="step"><span class="num">2.4</span><div>У полі шляху вікна вибору папки просто натисни <span class="kbd">Ctrl</span> + <span class="kbd">V</span> (шлях уже в буфері після Кроку 2.2), натисни <span class="kbd">Enter</span> та підтвердь <strong>«Вибір папки»</strong>.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><span class="part-pill">Частина 3</span> Щоденне використання в TermoUnion CRM</div>
+    <div class="step"><span class="num">3.1</span><div>Відкрий подорожній лист: <a class="pill-link" href="https://driver.tun.com.ua/admin/trip-sheets" target="_blank">🌐 Відкрити TermoUnion CRM ↗</a> (або натисни <span class="kbd">F5</span>, якщо вже відкритий).</div></div>
+    <div class="step"><span class="num">3.2</span><div>Ліворуч у картці <strong>«Фото подорожнього листа»</strong> автоматично з’являться 4 помаранчеві кути — за потреби підтягни їх вручну або натисни <span class="kbd">🔍 Авто-краї</span>.</div></div>
+    <div class="step"><span class="num">3.3</span><div>Праворуч у картці <strong>«Готовий скан А4»</strong> обери режим (<span class="kbd">🖨️ Ч/Б для друку</span>, <span class="kbd">📄 Сірий</span>, <span class="kbd">🔵 Колір</span>) та налаштуй повзунок <strong>«Фільтр шуму»</strong> (менше % — краще видно бліду ручку; більше % — біліший фон).</div></div>
+    <div class="step"><span class="num">3.4</span><div>Щоб роздивитися дрібний почерк чи чек, натисни <span class="kbd">🔍 На весь екран</span> (масштабування 50%–350% колесом миші або кнопками <span class="kbd">➕</span>/<span class="kbd">➖</span>).</div></div>
+    <div class="step"><span class="num">3.5</span><div>Натисни <span class="kbd">🖨️ Друк</span> — розширення сформує фірмовий бланк <strong>TermoUnion</strong> (логотип, водій, телефон, дата здачі, період) із чистим Ч/Б сканом усередині.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><span class="part-pill">Частина 4</span> Як оновлювати розширення та зберігати правки</div>
+    <div class="step"><span class="num">4.1</span><div>Підправлені кути, поворот <span class="kbd">↻ 90°</span>, фільтр і сила шуму автоматично запам’ятовуються для кожного подорожнього листа.</div></div>
+    <div class="step"><span class="num">4.2</span><div>Для оновлення розширення двічі клікни ярлик <span class="kbd">Оновити_DocScanA4.cmd</span> на Робочому столі (або виконай команду з Частини 2) та натисни <span class="kbd">↻</span> у <span class="kbd">chrome://extensions</span> (і <span class="kbd">F5</span> у CRM).</div></div>
+    <div class="tip-box">
+      <strong>Безпека і підказка:</strong> фото обробляються локально в пам’яті браузера без сторонніх серверів. Окремий сканер для будь-яких файлів також відкривається по кліку на іконку <strong>DocScan A4</strong> на панелі Chrome.
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>🔗 <a href="https://github.com/AndriyLemishka/DocScanA4" target="_blank">https://github.com/AndriyLemishka/DocScanA4</a></span>
+    <span>TermoUnion CRM · DocScan A4 v1.0.0</span>
+  </footer>
+</div>
+</body>
+</html>
