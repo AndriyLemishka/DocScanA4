@@ -180,8 +180,8 @@
     }
   });
 
-  document.getElementById('autoEdgesBtn').addEventListener('click', runAutoDetect);
-  document.getElementById('rotateBtn').addEventListener('click', () => {
+  document.getElementById('autoEdgesBtn')?.addEventListener('click', runAutoDetect);
+  document.getElementById('rotateBtn')?.addEventListener('click', () => {
     rotationSteps = (rotationSteps + 1) % 4;
     rebuildPreview();
   });
@@ -201,7 +201,7 @@
     applyActiveFilter();
   });
 
-  document.getElementById('downloadBtn').addEventListener('click', () => {
+  document.getElementById('downloadBtn')?.addEventListener('click', () => {
     if (!previewCanvas.width) return;
     const a = document.createElement('a');
     a.href = previewCanvas.toDataURL('image/png');
@@ -209,7 +209,7 @@
     a.click();
   });
 
-  document.getElementById('printBtn').addEventListener('click', () => {
+  document.getElementById('printBtn')?.addEventListener('click', () => {
     if (!previewCanvas.width) return;
     printOnlyImg.src = previewCanvas.toDataURL('image/png');
     printOnlyImg.onload = () => window.print();
