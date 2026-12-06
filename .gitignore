@@ -1,0 +1,10 @@
+# Test artifacts & local samples
+lab_samples/
+lab_results/
+deep_lab_samples/
+deep_lab_results/
+for_test/
+test_samples/
+test_results/
+__pycache__/
+*.pyc

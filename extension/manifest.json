@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "DocScan A4 — Оцифровування маршрутних листів",
+  "version": "1.0.0",
+  "description": "Автоматичний пошук країв А4, вирівнювання перспективи та Ч/Б фільтри для друку фото документів.",
+  "action": {
+    "default_title": "Відкрити DocScan A4"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://driver.tun.com.ua/admin/trip-sheets/*"],
+      "js": ["cv_engine.js", "crm_content.js"],
+      "css": ["crm_content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocScan A4 — Оцифровування маршрутних листів</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --dark: #0f253e;
+      --primary: #e86b1a;
+      --border: #d8e0eb;
+      --text: #162235;
+      --muted: #5d6c80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    header h1 { margin: 0; font-size: 19px; }
+    header small { color: #b7c6d9; font-size: 12.5px; }
+    .container { max-width: 1400px; margin: 20px auto; padding: 0 20px 40px; }
+
+    .dropzone {
+      background: #fff;
+      border: 2px dashed #aebcd0;
+      border-radius: 14px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: 0.15s all;
+    }
+    .dropzone.dragover { border-color: var(--primary); background: #fff7f2; }
+    .dropzone strong { display: block; font-size: 16px; margin-bottom: 4px; }
+    .dropzone span { font-size: 13px; color: var(--muted); }
+
+    .workspace {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .workspace.visible { display: grid; }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 37, 62, 0.05);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; color: var(--dark); }
+
+    .canvas-wrap {
+      background: #0b1929;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 440px;
+      padding: 10px;
+    }
+    .canvas-wrap--light { background: #dbe3ee; }
+    canvas {
+      max-width: 100%;
+      max-height: 72vh;
+      display: block;
+      border-radius: 6px;
+    }
+    #editorCanvas { cursor: crosshair; touch-action: none; }
+    #previewCanvas { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22); background: #fff; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn.active { background: var(--dark); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: #15803d; color: #fff; }
+
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    #printOnlyImg { display: none; }
+    @media print {
+      @page { size: A4; margin: 0; }
+      body > *:not(#printOnlyImg) { display: none !important; }
+      #printOnlyImg {
+        display: block !important;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>DocScan A4 — Оцифровування документів</h1>
+      <small>Автопошук країв А4, вирівнювання перспективи та фільтри для чіткого Ч/Б друку</small>
+    </div>
+    <small id="statusText">Завантаж фото документа</small>
+  </header>
+
+  <div class="container">
+    <div class="dropzone" id="dropzone">
+      <strong>Перетягни фото маршрутного листа сюди, натисни для вибору або встав (Ctrl + V)</strong>
+      <span>Підтримуються JPG, PNG, WEBP — обробка відбувається локально у твоєму браузері</span>
+      <input type="file" id="fileInput" accept="image/*" hidden />
+    </div>
+
+    <div class="workspace" id="workspace">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>1. Оригінал і краї А4 (можна підтягнути кути)</h2>
+          <button type="button" class="btn" id="autoEdgesBtn">🔍 Авто-краї</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="editorCanvas"></canvas>
+        </div>
+        <div class="hint">Порада: потягни за будь-який помаранчевий кружечок у куті аркуша, щоб точно підрівняти межі.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>2. Готовий скан А4</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="rotateBtn">↻ Повернути 90°</button>
+            <button type="button" class="btn btn-green" id="printBtn">🖨️ Друк А4</button>
+            <button type="button" class="btn btn-primary" id="downloadBtn">⬇️ Зберегти PNG</button>
+          </div>
+        </div>
+        <div class="toolbar" id="filterBar">
+          <button type="button" class="btn active" data-mode="bw_print">🖨️ Ч/Б для друку</button>
+          <button type="button" class="btn" data-mode="gray_clean">📄 Чіткий сірий</button>
+          <button type="button" class="btn" data-mode="color_scan">🔵 Кольоровий скан</button>
+          <button type="button" class="btn" data-mode="original">🖼️ Оригінал</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:7px 12px;background:#f8fafc;border:1px solid #d8e0eb;border-radius:8px;font-size:13px;" title="Менше = зберігає бліду ручку, більше = біліший фон">
+          <span>Фільтр шуму:</span>
+          <input type="range" id="strengthRange" min="0" max="100" step="5" value="50" style="flex:1;accent-color:#0f253e;cursor:pointer;" />
+          <strong id="strengthVal" style="min-width:36px;text-align:right;">50%</strong>
+        </label>
+        <div class="canvas-wrap canvas-wrap--light">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <img id="printOnlyImg" alt="Друк А4" />
+
+  <script src="cv_engine.js"></script>
+  <script src="scanner.js"></script>
+</body>
+</html>
