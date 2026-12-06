@@ -107,6 +107,7 @@
 }
 
 .docscan-preview-wrap {
+  position: relative;
   background: #e2e8f0;
   border-radius: 10px;
   padding: 10px;
@@ -122,6 +123,73 @@
   background: #fff;
   border-radius: 6px;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+  cursor: zoom-in;
+}
+
+.docscan-zoom-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  backdrop-filter: blur(4px);
+}
+
+.docscan-zoom-btn:hover {
+  background: #0b1f33;
+  color: #fff;
+}
+
+.docscan-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(11, 25, 41, 0.9);
+  display: none;
+  flex-direction: column;
+}
+
+.docscan-lightbox.open {
+  display: flex;
+}
+
+.docscan-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 18px;
+  background: rgba(15, 23, 42, 0.95);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.docscan-lightbox__body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.docscan-lightbox__img {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  max-width: 92vw;
+  max-height: 86vh;
+  object-fit: contain;
 }
 
 .docscan-meta-status {

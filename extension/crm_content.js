@@ -250,6 +250,7 @@
         <span class="docscan-slider-val" id="dsStrengthVal">50%</span>
       </label>
       <div class="docscan-preview-wrap">
+        <button type="button" class="docscan-zoom-btn" id="dsZoomBtn" title="Відкрити на весь екран">🔍 На весь екран</button>
         <canvas class="docscan-preview-canvas" id="dsPreviewCanvas"></canvas>
       </div>
       <div class="docscan-meta-status" id="dsStatus">Обробка фото...</div>
@@ -459,6 +460,79 @@
 
     window.addEventListener('afterprint', () => {
       document.body.classList.remove('docscan-printing');
+    });
+
+    // Fullscreen zoom lightbox
+    const lightbox = document.createElement('div');
+    lightbox.className = 'docscan-lightbox docscan-no-print';
+    lightbox.innerHTML = `
+      <div class="docscan-lightbox__bar">
+        <strong style="font-size:14px;">Скан подорожнього листа — перегляд</strong>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="docscan-btn" data-zoom="out">➖</button>
+          <span id="dsZoomPct" style="font-size:13px;min-width:44px;text-align:center;">100%</span>
+          <button type="button" class="docscan-btn" data-zoom="in">➕</button>
+          <button type="button" class="docscan-btn" data-zoom="reset">1:1</button>
+          <button type="button" class="docscan-btn docscan-btn--print" data-zoom="print">🖨️ Друк</button>
+          <button type="button" class="docscan-btn" data-zoom="close">✕ Закрити</button>
+        </div>
+      </div>
+      <div class="docscan-lightbox__body">
+        <img class="docscan-lightbox__img" id="dsLightboxImg" alt="Повноекранний скан" />
+      </div>
+    `;
+    document.body.appendChild(lightbox);
+
+    const lbImg = lightbox.querySelector('#dsLightboxImg');
+    const lbPct = lightbox.querySelector('#dsZoomPct');
+    let zoomScale = 1;
+
+    function setZoom(val) {
+      zoomScale = Math.max(0.5, Math.min(3.5, val));
+      lbImg.style.transform = `scale(${zoomScale})`;
+      lbPct.textContent = `${Math.round(zoomScale * 100)}%`;
+    }
+
+    function openLightbox() {
+      if (!previewCanvas.width) return;
+      lbImg.src = previewCanvas.toDataURL('image/png');
+      setZoom(1);
+      lightbox.classList.add('open');
+    }
+
+    sideCard.querySelector('#dsZoomBtn').addEventListener('click', openLightbox);
+    previewCanvas.addEventListener('click', openLightbox);
+
+    lightbox.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-zoom]');
+      if (btn) {
+        const act = btn.dataset.zoom;
+        if (act === 'in') setZoom(zoomScale + 0.25);
+        else if (act === 'out') setZoom(zoomScale - 0.25);
+        else if (act === 'reset') setZoom(1);
+        else if (act === 'close') lightbox.classList.remove('open');
+        else if (act === 'print') {
+          lightbox.classList.remove('open');
+          sideCard.querySelector('#dsPrintBtn').click();
+        }
+        return;
+      }
+      if (e.target === lightbox || e.target.classList.contains('docscan-lightbox__body')) {
+        lightbox.classList.remove('open');
+      }
+    });
+
+    lightbox.querySelector('.docscan-lightbox__body').addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
+        e.preventDefault();
+        setZoom(zoomScale + (e.deltaY < 0 ? 0.15 : -0.15));
+      }
+    }, { passive: false });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        lightbox.classList.remove('open');
+      }
     });
   }
 
