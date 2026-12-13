@@ -19,6 +19,10 @@
   touch-action: none;
 }
 
+.docscan-side-card {
+  padding: 16px 18px;
+}
+
 .docscan-side-card .card__head {
   position: relative;
   display: flex;
@@ -26,6 +30,9 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  padding: 0 0 12px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .docscan-info-pill {
@@ -66,11 +73,19 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: currentColor;
+  background: #475569;
   color: #fff;
   font-style: normal;
   font-size: 11px;
   font-weight: 700;
+}
+
+.docscan-info-pill.is-ok .docscan-info-icon {
+  background: #166534;
+}
+
+.docscan-info-pill.is-update .docscan-info-icon {
+  background: #c2410c;
 }
 
 .docscan-info-icon > span {
@@ -107,19 +122,28 @@
 .docscan-slider-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 6px 10px;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 7px 12px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
   font-size: 12px;
+  font-weight: 600;
   color: #334155;
+  white-space: nowrap;
 }
 
 .docscan-slider-row input[type="range"] {
+  position: static;
+  opacity: 1;
   flex: 1;
-  min-width: 90px;
+  width: auto;
+  height: 6px;
+  min-width: 70px;
+  margin: 0;
   accent-color: #0b1f33;
   cursor: pointer;
 }
