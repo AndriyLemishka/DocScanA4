@@ -226,16 +226,23 @@
     origImg.style.display = 'none';
     origImg.parentElement.insertBefore(editorWrap, origImg.nextSibling);
 
-    // Inject right-side scan & print card in .detail-side
+    // Inject right-side scan & update-status card in .detail-side
+    const localVersion = (typeof chrome !== 'undefined' && chrome.runtime?.getManifest)
+      ? chrome.runtime.getManifest().version
+      : '1.0.1';
+
     const sideCard = document.createElement('section');
     sideCard.className = 'card docscan-side-card';
     sideCard.innerHTML = `
       <div class="card__head">
         <h2>Готовий скан А4</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="docscan-btn" id="dsRotateBtn">↻ 90°</button>
-          <button type="button" class="docscan-btn docscan-btn--primary" id="dsDownloadBtn">⬇️ PNG</button>
-          <button type="button" class="docscan-btn docscan-btn--print" id="dsPrintBtn">🖨️ Друк</button>
+        <button type="button" class="docscan-info-pill" id="dsUpdateBadge" title="Перевірити актуальність версії">
+          <span class="docscan-info-icon"><span>i</span></span>
+          <span id="dsUpdateText">v${localVersion}</span>
+        </button>
+        <div class="docscan-info-popover" id="dsUpdatePopover">
+          <div id="dsUpdateDetails" style="margin-bottom:8px;">Перевірка оновлень...</div>
+          <button type="button" class="docscan-btn" id="dsRecheckBtn" style="width:100%;justify-content:center;">↻ Перевірити зараз</button>
         </div>
       </div>
       <div class="docscan-actions" id="dsFilterBar">
@@ -417,10 +424,60 @@
     });
 
     autoBtn.addEventListener('click', runAuto);
-    sideCard.querySelector('#dsRotateBtn').addEventListener('click', () => {
-      rotationSteps = (rotationSteps + 1) % 4;
-      rebuild();
+
+    // Update status checker via GitHub manifest
+    const updateBadge = sideCard.querySelector('#dsUpdateBadge');
+    const updateText = sideCard.querySelector('#dsUpdateText');
+    const updatePopover = sideCard.querySelector('#dsUpdatePopover');
+    const updateDetails = sideCard.querySelector('#dsUpdateDetails');
+
+    function cmpSemver(a, b) {
+      const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+      const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const diff = (pa[i] || 0) - (pb[i] || 0);
+        if (diff !== 0) return diff;
+      }
+      return 0;
+    }
+
+    async function checkExtensionUpdate() {
+      updateBadge.classList.remove('is-ok', 'is-update');
+      updateText.textContent = `v${localVersion} · ...`;
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/AndriyLemishka/DocScanA4/main/extension/manifest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+        const remoteVer = remote.version || localVersion;
+        if (cmpSemver(remoteVer, localVersion) > 0) {
+          updateBadge.classList.add('is-update');
+          updateText.textContent = `Оновлення v${remoteVer}`;
+          updateDetails.innerHTML = `<strong>Доступна нова версія v${escHtml(remoteVer)}</strong> (поточна v${escHtml(localVersion)}).<br>Запусти <code>Оновити_DocScanA4.cmd</code> і натисни ↻ у <code>chrome://extensions</code>.`;
+        } else {
+          updateBadge.classList.add('is-ok');
+          updateText.textContent = `v${localVersion} · Актуальна`;
+          updateDetails.innerHTML = `<strong>Версія актуальна (v${escHtml(localVersion)})</strong>.<br>Збіг із GitHub підтверджено.`;
+        }
+      } catch {
+        updateText.textContent = `v${localVersion}`;
+        updateDetails.innerHTML = `Поточна версія: <strong>v${escHtml(localVersion)}</strong>.<br>Не вдалося перевірити GitHub (офлайн або обмеження мережі).`;
+      }
+    }
+
+    updateBadge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      updatePopover.classList.toggle('open');
     });
+    sideCard.querySelector('#dsRecheckBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      checkExtensionUpdate();
+    });
+    document.addEventListener('click', (e) => {
+      if (!updatePopover.contains(e.target) && e.target !== updateBadge) {
+        updatePopover.classList.remove('open');
+      }
+    });
+    checkExtensionUpdate();
 
     sideCard.querySelector('#dsFilterBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-mode]');
@@ -437,16 +494,7 @@
       applyFilter();
     });
 
-    sideCard.querySelector('#dsDownloadBtn').addEventListener('click', () => {
-      if (!previewCanvas.width) return;
-      const meta = extractTripSheetMeta();
-      const a = document.createElement('a');
-      a.href = previewCanvas.toDataURL('image/png');
-      a.download = `podorozhniy_${meta.number || 'A4'}.png`;
-      a.click();
-    });
-
-    sideCard.querySelector('#dsPrintBtn').addEventListener('click', () => {
+    function printCurrentScan() {
       if (!previewCanvas.width) return;
       const meta = extractTripSheetMeta();
       const img = buildOrUpdatePrintSheet(previewCanvas.toDataURL('image/png'), meta);
@@ -456,7 +504,7 @@
       };
       if (img.complete && img.naturalWidth > 0) triggerPrint();
       else img.onload = triggerPrint;
-    });
+    }
 
     window.addEventListener('afterprint', () => {
       document.body.classList.remove('docscan-printing');
@@ -513,7 +561,7 @@
         else if (act === 'close') lightbox.classList.remove('open');
         else if (act === 'print') {
           lightbox.classList.remove('open');
-          sideCard.querySelector('#dsPrintBtn').click();
+          printCurrentScan();
         }
         return;
       }

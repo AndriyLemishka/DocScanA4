@@ -1,8 +1,11 @@
 {
   "manifest_version": 3,
   "name": "DocScan A4 — Оцифровування маршрутних листів",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Автоматичний пошук країв А4, вирівнювання перспективи та Ч/Б фільтри для друку фото документів.",
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*"
+  ],
   "action": {
     "default_title": "Відкрити DocScan A4"
   },
